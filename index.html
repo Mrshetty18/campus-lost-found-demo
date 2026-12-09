@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Lost & Found</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 700px;
+    margin: 32px auto;
+    padding: 0 18px;
+    background: #f4f7fb;
+    color: #1c2e45;
+  }
+
+  h1 {
+    color: #1d4f91;
+  }
+
+  form, #reports article {
+    background: white;
+    padding: 16px;
+    border: 1px solid #d8e0ec;
+    border-radius: 10px;
+    margin: 12px 0;
+  }
+
+  label {
+    display: block;
+    margin: 12px 0;
+  }
+
+  input, select {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 6px;
+    padding: 9px;
+  }
+
+  button {
+    background: #2357a6;
+    color: white;
+    padding: 10px 15px;
+    border: 0;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+  <h1>Campus Lost & Found</h1>
+  <p>Report something you lost or found at school.</p>
+
+<button type="button" onclick="document.getElementById('reportForm').scrollIntoView({behavior:'smooth'})">
+  Report an item
+</button>
+
+  <h2>Recent reports</h2>
+  <h2>Report an item</h2>
+
+<form id="reportForm">
+  <label>Lost or found?
+    <select id="kind">
+      <option>Lost</option>
+      <option>Found</option>
+    </select>
+  </label>
+  <br><br>
+
+  <label>Item name:
+    <input id="itemName" placeholder="e.g. blue water bottle" required>
+  </label>
+  <br><br>
+
+  <label>Where?
+    <input id="itemPlace" placeholder="e.g. library" required>
+  </label>
+  <br><br>
+
+  <label>Details:
+    <input id="itemDetails" placeholder="colour or other clue" required>
+  </label>
+  <br><br>
+
+  <button type="submit">Add report</button>
+</form>
+
+<div id="reports"></div> 
+<script>
+const form = document.getElementById("reportForm");
+const reports = document.getElementById("reports");
+const storageKey = "campusLostFoundReports";
+
+function showReport(item) {
+  const card = document.createElement("article");
+
+  const heading = document.createElement("h3");
+  heading.textContent = item.kind + ": " + item.name;
+
+  const details = document.createElement("p");
+  details.textContent = item.place + " — " + item.details;
+
+  card.appendChild(heading);
+  card.appendChild(details);
+  reports.prepend(card);
+}
+
+let savedReports = JSON.parse(localStorage.getItem(storageKey) || "[]");
+savedReports.forEach(showReport);
+
+form.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const item = {
+    kind: document.getElementById("kind").value,
+    name: document.getElementById("itemName").value,
+    place: document.getElementById("itemPlace").value,
+    details: document.getElementById("itemDetails").value
+  };
+
+  savedReports.unshift(item);
+  localStorage.setItem(storageKey, JSON.stringify(savedReports));
+  showReport(item);
+  form.reset();
+});
+</script>
+</body>
+</html>
