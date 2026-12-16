@@ -1,129 +1,196 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Campus Lost & Found</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Lost & Found</title>
+
 <style>
-  body {
-    font-family: Arial, sans-serif;
-    max-width: 700px;
-    margin: 32px auto;
-    padding: 0 18px;
-    background: #f4f7fb;
-    color: #1c2e45;
-  }
-
-  h1 {
-    color: #1d4f91;
-  }
-
-  form, #reports article {
-    background: white;
-    padding: 16px;
-    border: 1px solid #d8e0ec;
-    border-radius: 10px;
-    margin: 12px 0;
-  }
-
-  label {
-    display: block;
-    margin: 12px 0;
-  }
-
-  input, select {
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    margin-top: 6px;
-    padding: 9px;
-  }
-
-  button {
-    background: #2357a6;
-    color: white;
-    padding: 10px 15px;
-    border: 0;
-    border-radius: 6px;
-  }
-</style>
-</head>
-<body>
-  <h1>Campus Lost & Found</h1>
-  <p>Report something you lost or found at school.</p>
-
-<button type="button" onclick="document.getElementById('reportForm').scrollIntoView({behavior:'smooth'})">
-  Report an item
-</button>
-
-  <h2>Recent reports</h2>
-  <h2>Report an item</h2>
-
-<form id="reportForm">
-  <label>Lost or found?
-    <select id="kind">
-      <option>Lost</option>
-      <option>Found</option>
-    </select>
-  </label>
-  <br><br>
-
-  <label>Item name:
-    <input id="itemName" placeholder="e.g. blue water bottle" required>
-  </label>
-  <br><br>
-
-  <label>Where?
-    <input id="itemPlace" placeholder="e.g. library" required>
-  </label>
-  <br><br>
-
-  <label>Details:
-    <input id="itemDetails" placeholder="colour or other clue" required>
-  </label>
-  <br><br>
-
-  <button type="submit">Add report</button>
-</form>
-
-<div id="reports"></div> 
-<script>
-const form = document.getElementById("reportForm");
-const reports = document.getElementById("reports");
-const storageKey = "campusLostFoundReports";
-
-function showReport(item) {
-  const card = document.createElement("article");
-
-  const heading = document.createElement("h3");
-  heading.textContent = item.kind + ": " + item.name;
-
-  const details = document.createElement("p");
-  details.textContent = item.place + " — " + item.details;
-
-  card.appendChild(heading);
-  card.appendChild(details);
-  reports.prepend(card);
+body {
+  font-family: Arial, sans-serif;
+  max-width: 700px;
+  margin: 32px auto;
+  padding: 0 18px;
+  background: #f4f7fb;
+  color: #1c2e45;
 }
 
-let savedReports = JSON.parse(localStorage.getItem(storageKey) || "[]");
-savedReports.forEach(showReport);
+h1 { color: #1d4f91; }
 
-form.addEventListener("submit", function(event) {
-  event.preventDefault();
+form, article, .panel {
+  background: white;
+  padding: 16px;
+  border: 1px solid #d8e0ec;
+  border-radius: 10px;
+  margin: 12px 0;
+}
 
-  const item = {
-    kind: document.getElementById("kind").value,
-    name: document.getElementById("itemName").value,
-    place: document.getElementById("itemPlace").value,
-    details: document.getElementById("itemDetails").value
-  };
+label {
+  display: block;
+  margin: 12px 0;
+}
 
-  savedReports.unshift(item);
-  localStorage.setItem(storageKey, JSON.stringify(savedReports));
-  showReport(item);
-  form.reset();
-});
-</script>
-</body>
-</html>
+input, select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+}
+
+button {
+  background: #2357a6;
+  color: white;
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 4px;
+}
+
+button:hover { background: #173d78; }
+
+.admin-btn { background: #26364c; }
+.delete-btn { background: #c0392b; }
+.resolve-btn { background: #16834a; }
+
+.hidden { display: none; }
+
+.status {
+  font-weight: bold;
+  color: #16834a;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Campus Lost & Found</h1>
+<p>Report something you lost or found at college.</p>
+
+<button onclick="showForm()">Report an item</button>
+<button class="admin-btn" onclick="showAdmin()">Admin Portal</button>
+
+<h2>Recent Reports</h2>
+<div id="reports">Loading reports...</div>
+
+<section id="studentSection" class="hidden">
+<h2>Report an Item</h2>
+
+<form id="reportForm">
+<label>Lost or Found?
+<select id="kind">
+<option>Lost</option>
+<option>Found</option>
+</select>
+</label>
+
+<label>Item Name:
+<input id="itemName" placeholder="e.g. Blue water bottle" required>
+</label>
+
+<label>Where?
+<input id="itemPlace" placeholder="e.g. Library" required>
+</label>
+
+<label>Details:
+<input id="itemDetails" placeholder="Colour or other clue" required>
+</label>
+
+<button type="submit">Add Report</button>
+</form>
+</section>
+
+<section id="adminSection" class="hidden panel">
+<h2>Admin Login</h2>
+
+<form id="loginForm">
+<label>Email:
+<input type="email" id="adminEmail" required>
+</label>
+
+<label>Password:
+<input type="password" id="adminPassword" required>
+</label>
+
+<button type="submit">Login</button>
+</form>
+
+<div id="adminDashboard" class="hidden">
+<h3>Admin Dashboard</h3>
+<p id="adminMessage">You are logged in.</p>
+<button onclick="logout()">Logout</button>
+</div>
+</section>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+  getFirestore, collection, addDoc,
+  onSnapshot, serverTimestamp, deleteDoc,
+  updateDoc, doc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+import {
+  getAuth, signInWithEmailAndPassword,
+  signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+// 1. ADD YOUR FIREBASE CONFIGURATION HERE
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC2KmPcEgB7jDLZzjBtgsKKlvV3Qqfp_mg",
+  authDomain: "campus-lost-and-found-58cbe.firebaseapp.com",
+  projectId: "campus-lost-and-found-58cbe",
+  storageBucket: "campus-lost-and-found-58cbe.firebasestorage.app",
+  messagingSenderId: "317411185431",
+  appId: "1:317411185431:web:da6b6414189cb8fffe1d52"
+};
+
+// 2. INITIALIZE FIREBASE
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const reportsDiv = document.getElementById("reports");
+const reportForm = document.getElementById("reportForm");
+
+let isAdmin = false;
+let allReports = [];
+const ADMIN_EMAIL = "kishankumarshetty2008@gmail.com";
+
+// 3. SECTION CONTROLS
+
+window.showForm = function() {
+  document.getElementById("studentSection")
+    .classList.remove("hidden");
+
+  document.getElementById("adminSection")
+    .classList.add("hidden");
+};
+
+window.showAdmin = function() {
+  document.getElementById("adminSection")
+    .classList.remove("hidden");
+
+  document.getElementById("studentSection")
+    .classList.add("hidden");
+};
+
+// 4. DISPLAY REPORTS
+
+function showReports() {
+  reportsDiv.replaceChildren();
+
+  allReports.forEach(item => {
+    const card = document.createElement("article");
+
+    const heading = document.createElement("h3");
+    heading.textContent = item.kind + ": " + item.name;
+
+    const details = document.createElement("p");
+    details.textContent = item.place + " - " +
