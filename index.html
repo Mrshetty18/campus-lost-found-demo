@@ -274,7 +274,7 @@ reportForm.addEventListener("submit", async event => {
       place: document.getElementById("itemPlace").value.trim(),
       details: document.getElementById("itemDetails").value.trim(),
       status: "Pending",
-      timestamp: serverTimestamp()
+      createdAt: serverTimestamp()
     });
 
     alert("Report submitted successfully!");
