@@ -14,9 +14,7 @@ body {
   background: #f4f7fb;
   color: #1c2e45;
 }
-
 h1 { color: #1d4f91; }
-
 form, article, .panel {
   background: white;
   padding: 16px;
@@ -24,12 +22,10 @@ form, article, .panel {
   border-radius: 10px;
   margin: 12px 0;
 }
-
 label {
   display: block;
   margin: 12px 0;
 }
-
 input, select {
   display: block;
   box-sizing: border-box;
@@ -37,7 +33,6 @@ input, select {
   margin-top: 6px;
   padding: 10px;
 }
-
 button {
   background: #2357a6;
   color: white;
@@ -47,19 +42,13 @@ button {
   cursor: pointer;
   margin: 4px;
 }
-
 button:hover { background: #173d78; }
-
 .admin-btn { background: #26364c; }
 .delete-btn { background: #c0392b; }
 .resolve-btn { background: #16834a; }
-
 .hidden { display: none; }
-
-.status {
-  font-weight: bold;
-  color: #16834a;
-}
+.status { font-weight: bold; color: #16834a; }
+.error { color: #c0392b; }
 </style>
 </head>
 
@@ -69,10 +58,9 @@ button:hover { background: #173d78; }
 <p>Report something you lost or found at college.</p>
 
 <button id="reportButton" type="button">Report an item</button>
-<button id="adminButton" type="button">Admin Portal</button>
-
-<h2>Recent Reports</h2>
-<div id="reports">Loading reports...</div>
+<button id="adminButton" class="admin-btn" type="button">
+Admin Portal
+</button>
 
 <section id="studentSection" class="hidden">
 <h2>Report an Item</h2>
@@ -86,15 +74,18 @@ button:hover { background: #173d78; }
 </label>
 
 <label>Item Name:
-<input id="itemName" placeholder="e.g. Blue water bottle" required>
+<input id="itemName" maxlength="80"
+placeholder="e.g. Blue water bottle" required>
 </label>
 
 <label>Where?
-<input id="itemPlace" placeholder="e.g. Library" required>
+<input id="itemPlace" maxlength="100"
+placeholder="e.g. Library" required>
 </label>
 
 <label>Details:
-<input id="itemDetails" placeholder="Colour or other clue" required>
+<input id="itemDetails" maxlength="200"
+placeholder="Colour or other clue" required>
 </label>
 
 <button type="submit">Add Report</button>
@@ -102,7 +93,7 @@ button:hover { background: #173d78; }
 </section>
 
 <section id="adminSection" class="hidden panel">
-<h2>Admin Login</h2>
+<h2>Admin Portal</h2>
 
 <form id="loginForm">
 <label>Email:
@@ -119,9 +110,12 @@ button:hover { background: #173d78; }
 <div id="adminDashboard" class="hidden">
 <h3>Admin Dashboard</h3>
 <p id="adminMessage">You are logged in.</p>
-<button onclick="logout()">Logout</button>
+<button id="logoutButton" type="button">Logout</button>
 </div>
 </section>
+
+<h2>Recent Reports</h2>
+<div id="reports">Connecting to database...</div>
 
 <script type="module">
 
@@ -139,57 +133,61 @@ import {
   signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-// 1. ADD YOUR FIREBASE CONFIGURATION HERE
-
+// FIREBASE CONFIGURATION
 const firebaseConfig = {
+ const firebaseConfig = {
   apiKey: "AIzaSyC2KmPcEgB7jDLZzjBtgsKKlvV3Qqfp_mg",
   authDomain: "campus-lost-and-found-58cbe.firebaseapp.com",
   projectId: "campus-lost-and-found-58cbe",
   storageBucket: "campus-lost-and-found-58cbe.firebasestorage.app",
   messagingSenderId: "317411185431",
-  appId: "1:317411185431:web:da6b6414189cb8fffe1d52"
+  appId: "1:317411185431:web:da6b6414189cb8fffe1d52",
 };
 
-// 2. INITIALIZE FIREBASE
+// Use the same admin email you registered in Firebase
+const ADMIN_EMAIL = "YOUR_ADMIN_EMAIL";
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
 const reportsDiv = document.getElementById("reports");
+const studentSection = document.getElementById("studentSection");
+const adminSection = document.getElementById("adminSection");
+const loginForm = document.getElementById("loginForm");
+const adminDashboard = document.getElementById("adminDashboard");
 const reportForm = document.getElementById("reportForm");
 
 let isAdmin = false;
 let allReports = [];
-const ADMIN_EMAIL = "kishankumarshetty2008@gmail.com";
 
-// 3. SECTION CONTROLS
+// OPEN STUDENT FORM
+function showForm() {
+  studentSection.classList.remove("hidden");
+  adminSection.classList.add("hidden");
+}
 
-window.showForm = function() {
-  document.getElementById("studentSection")
-    .classList.remove("hidden");
+// OPEN ADMIN PORTAL
+function showAdmin() {
+  adminSection.classList.remove("hidden");
+  studentSection.classList.add("hidden");
+}
 
-  document.getElementById("adminSection")
-    .classList.add("hidden");
-};
+// BUTTON EVENTS
 document.getElementById("reportButton")
-.addEventListener("click", showForm);
-window.showAdmin = function() {
-  document.getElementById("adminSection")
-    .classList.remove("hidden");
-
-  document.getElementById("studentSection")
-    .classList.add("hidden");
-};
-document.getElementById("reportButton")
-  .addEventListener("click", window.showForm);
+  .addEventListener("click", showForm);
 
 document.getElementById("adminButton")
-  .addEventListener("click", window.showAdmin);
-// 4. DISPLAY REPORTS
+  .addEventListener("click", showAdmin);
 
+// DISPLAY REPORTS
 function showReports() {
   reportsDiv.replaceChildren();
+
+  if (allReports.length === 0) {
+    reportsDiv.textContent = "No reports yet.";
+    return;
+  }
 
   allReports.forEach(item => {
     const card = document.createElement("article");
@@ -197,5 +195,142 @@ function showReports() {
     const heading = document.createElement("h3");
     heading.textContent = item.kind + ": " + item.name;
 
+    const place = document.createElement("p");
+    place.textContent = "Location: " + item.place;
+
     const details = document.createElement("p");
-    details.textContent = item.place + " - " +
+    details.textContent = "Details: " + item.details;
+
+    const status = document.createElement("p");
+    status.textContent = "Status: " + item.status;
+    status.className = "status";
+
+    card.append(heading, place, details, status);
+
+    if (isAdmin) {
+      const resolveButton = document.createElement("button");
+      resolveButton.textContent = "Mark Resolved";
+      resolveButton.className = "resolve-btn";
+
+      resolveButton.addEventListener("click", async () => {
+        try {
+          await updateDoc(doc(db, "reports", item.id), {
+            status: "Resolved"
+          });
+        } catch (error) {
+          alert("Update failed: " + error.message);
+        }
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "Delete";
+      deleteButton.className = "delete-btn";
+
+      deleteButton.addEventListener("click", async () => {
+        if (!confirm("Delete this report?")) return;
+
+        try {
+          await deleteDoc(doc(db, "reports", item.id));
+        } catch (error) {
+          alert("Delete failed: " + error.message);
+        }
+      });
+
+      card.append(resolveButton, deleteButton);
+    }
+
+    reportsDiv.appendChild(card);
+  });
+}
+
+// LISTEN FOR DATABASE CHANGES
+onSnapshot(
+  collection(db, "reports"),
+  snapshot => {
+    allReports = snapshot.docs.map(document => ({
+      id: document.id,
+      ...document.data()
+    }));
+
+    showReports();
+  },
+  error => {
+    reportsDiv.textContent =
+      "Unable to load reports: " + error.message;
+  }
+);
+
+// ADD A REPORT
+reportForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = reportForm.querySelector(
+    'button[type="submit"]'
+  );
+
+  button.disabled = true;
+
+  try {
+    await addDoc(collection(db, "reports"), {
+      kind: document.getElementById("kind").value,
+      name: document.getElementById("itemName").value.trim(),
+      place: document.getElementById("itemPlace").value.trim(),
+      details: document.getElementById("itemDetails").value.trim(),
+      status: "Pending",
+      timestamp: serverTimestamp()
+    });
+
+    alert("Report submitted successfully!");
+    reportForm.reset();
+    studentSection.classList.add("hidden");
+
+  } catch (error) {
+    alert("Could not submit report: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// ADMIN LOGIN
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    alert("Login failed: " + error.message);
+  }
+});
+
+// ADMIN LOGOUT
+document.getElementById("logoutButton")
+  .addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      alert("Logout failed: " + error.message);
+    }
+  });
+
+// CHECK ADMIN LOGIN STATUS
+onAuthStateChanged(auth, user => {
+  isAdmin = !!user &&
+    user.email === ADMIN_EMAIL;
+
+  if (isAdmin) {
+    loginForm.classList.add("hidden");
+    adminDashboard.classList.remove("hidden");
+  } else {
+    loginForm.classList.remove("hidden");
+    adminDashboard.classList.add("hidden");
+  }
+
+  showReports();
+});
+
+</script>
+</body>
+</html
