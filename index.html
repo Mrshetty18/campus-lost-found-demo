@@ -68,8 +68,8 @@ button:hover { background: #173d78; }
 <h1>Campus Lost & Found</h1>
 <p>Report something you lost or found at college.</p>
 
-<button onclick="showForm()">Report an item</button>
-<button class="admin-btn" onclick="showAdmin()">Admin Portal</button>
+<button id="reportButton" type="button">Report an item</button>
+<button id="adminButton" type="button">Admin Portal</button>
 
 <h2>Recent Reports</h2>
 <div id="reports">Loading reports...</div>
@@ -181,7 +181,11 @@ window.showAdmin = function() {
   document.getElementById("studentSection")
     .classList.add("hidden");
 };
+document.getElementById("reportButton")
+  .addEventListener("click", window.showForm);
 
+document.getElementById("adminButton")
+  .addEventListener("click", window.showAdmin);
 // 4. DISPLAY REPORTS
 
 function showReports() {
