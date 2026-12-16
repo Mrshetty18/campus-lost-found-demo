@@ -172,7 +172,8 @@ window.showForm = function() {
   document.getElementById("adminSection")
     .classList.add("hidden");
 };
-
+document.getElementById("reportButton")
+.addEventListener("click", showForm);
 window.showAdmin = function() {
   document.getElementById("adminSection")
     .classList.remove("hidden");
